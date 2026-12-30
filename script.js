@@ -1,124 +1,127 @@
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefersReducedMotion =
+  window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Enable reveal transitions only after JS runs
 document.documentElement.classList.add('js-enabled');
 
-// Automatically update footer year
-const yearEl = document.getElementById('year');
-if (yearEl) {
-  yearEl.textContent = new Date().getFullYear();
-}
+function initPortfolio() {
+  // Automatically update footer year
+  const yearEl = document.getElementById('year');
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+  }
 
-// Mobile navigation toggle
-const navbar = document.getElementById('navbar');
-const menuToggle = document.getElementById('menu-toggle');
-const navLinks = document.getElementById('nav-links');
+  // Mobile navigation toggle
+  const navbar = document.getElementById('navbar');
+  const menuToggle = document.getElementById('menu-toggle');
+  const navLinks = document.getElementById('nav-links');
 
-function closeMenu() {
-  if (!menuToggle || !navLinks) return;
-  menuToggle.classList.remove('is-open');
-  menuToggle.setAttribute('aria-expanded', 'false');
-  navLinks.classList.remove('is-open');
-}
+  function closeMenu() {
+    if (!menuToggle || !navLinks) return;
+    menuToggle.classList.remove('is-open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    navLinks.classList.remove('is-open');
+  }
 
-if (menuToggle && navLinks) {
-  menuToggle.addEventListener('click', () => {
-    const isOpen = navLinks.classList.toggle('is-open');
-    menuToggle.classList.toggle('is-open', isOpen);
-    menuToggle.setAttribute('aria-expanded', String(isOpen));
-  });
+  if (menuToggle && navLinks) {
+    menuToggle.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('is-open');
+      menuToggle.classList.toggle('is-open', isOpen);
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+    });
 
-  // Close menu when clicking outside the navbar
-  document.addEventListener('click', (event) => {
-    if (navbar && !navbar.contains(event.target)) {
-      closeMenu();
-    }
-  });
+    document.addEventListener('click', (event) => {
+      if (navbar && !navbar.contains(event.target)) {
+        closeMenu();
+      }
+    });
 
-  // Close menu with Escape key
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      closeMenu();
-    }
-  });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeMenu();
+      }
+    });
 
-  // Reset mobile menu if screen grows to desktop width
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 768) {
-      closeMenu();
-    }
-  });
-}
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768) {
+        closeMenu();
+      }
+    });
+  }
 
-// Navbar border/shadow on scroll
-function updateNavbarState() {
-  if (!navbar) return;
-  navbar.classList.toggle('scrolled', window.scrollY > 20);
-}
+  // Navbar border/shadow on scroll
+  function updateNavbarState() {
+    if (!navbar) return;
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  }
 
-window.addEventListener('scroll', updateNavbarState, { passive: true });
-updateNavbarState();
+  window.addEventListener('scroll', updateNavbarState, { passive: true });
+  updateNavbarState();
 
-// Smooth scrolling for valid hash links (safely ignores bare "#")
-document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-  anchor.addEventListener('click', (event) => {
-    const href = anchor.getAttribute('href');
-    if (!href || href === '#') {
+  // Smooth scrolling for valid hash links (safely ignores bare "#")
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener('click', (event) => {
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#') {
+        event.preventDefault();
+        return;
+      }
+
+      const targetElement = document.querySelector(href);
+      if (!targetElement) return;
+
       event.preventDefault();
-      return;
-    }
-
-    const targetElement = document.querySelector(href);
-    if (!targetElement) return;
-
-    event.preventDefault();
-    closeMenu();
-    targetElement.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start',
+      closeMenu();
+      targetElement.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
     });
   });
-});
 
-// Active nav link highlight while scrolling
-const sections = document.querySelectorAll('main section[id]');
-const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
+  // Active nav link highlight while scrolling
+  const sections = document.querySelectorAll('main section[id]');
+  const navAnchors = document.querySelectorAll('.nav-links a[href^="#"]');
 
-if ('IntersectionObserver' in window && sections.length && navAnchors.length) {
-  const activeObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const id = entry.target.getAttribute('id');
-        navAnchors.forEach((link) => {
-          link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+  if ('IntersectionObserver' in window && sections.length && navAnchors.length) {
+    const activeObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.getAttribute('id');
+          navAnchors.forEach((link) => {
+            link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+          });
         });
-      });
-    },
-    { rootMargin: '-30% 0px -55% 0px' }
-  );
+      },
+      { rootMargin: '-30% 0px -55% 0px' }
+    );
 
-  sections.forEach((section) => activeObserver.observe(section));
-}
+    sections.forEach((section) => activeObserver.observe(section));
+  }
 
-// Scroll reveal animations
-const revealElements = document.querySelectorAll('.reveal');
+  // Scroll reveal animations
+  const revealElements = document.querySelectorAll('.reveal');
 
-if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-  revealElements.forEach((el) => el.classList.add('is-visible'));
-} else {
-  const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.12 }
-  );
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    revealElements.forEach((el) => el.classList.add('is-visible'));
+  } else {
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12 }
+    );
 
-  revealElements.forEach((el) => revealObserver.observe(el));
+    revealElements.forEach((el) => revealObserver.observe(el));
+  }
+
+  initGitHubProjects();
 }
 
 // --- Load GitHub Repositories Dynamically ---
@@ -129,6 +132,7 @@ const GITHUB_CONFIG = {
   excludeRepos: [],       // Example: ['SujeetKrJha'] to hide profile README repo
   maxRepos: null,         // Set a number (e.g. 12) or null to show all
   cacheMinutes: 15,
+  timeoutMs: 10000,
 };
 
 function getSafeUrl(rawUrl) {
@@ -144,7 +148,7 @@ function getSafeUrl(rawUrl) {
     const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
     const parsed = new URL(candidate);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null;
-  } catch {
+  } catch (e) {
     return null;
   }
 }
@@ -169,19 +173,25 @@ function readRepoCache(cacheKey) {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     const maxAgeMs = GITHUB_CONFIG.cacheMinutes * 60 * 1000;
-    if (!Array.isArray(parsed.data) || Date.now() - parsed.timestamp > maxAgeMs) {
+    if (
+      !parsed ||
+      !Array.isArray(parsed.data) ||
+      parsed.data.length === 0 ||
+      Date.now() - parsed.timestamp > maxAgeMs
+    ) {
       return null;
     }
     return parsed.data;
-  } catch {
+  } catch (e) {
     return null;
   }
 }
 
 function writeRepoCache(cacheKey, data) {
+  if (!Array.isArray(data) || data.length === 0) return;
   try {
     sessionStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), data }));
-  } catch {
+  } catch (e) {
     // Ignore storage errors (e.g., private browsing quota)
   }
 }
@@ -192,8 +202,8 @@ function normalizeRepo(repo) {
     description: repo.description || '',
     language: repo.language || '',
     topics: Array.isArray(repo.topics) ? repo.topics : [],
-    stargazers_count: repo.stargazers_count ?? 0,
-    forks_count: repo.forks_count ?? 0,
+    stargazers_count: typeof repo.stargazers_count === 'number' ? repo.stargazers_count : 0,
+    forks_count: typeof repo.forks_count === 'number' ? repo.forks_count : 0,
     updated_at: repo.updated_at || '',
     html_url: repo.html_url || '',
     homepage: repo.homepage || '',
@@ -201,6 +211,20 @@ function normalizeRepo(repo) {
     fork: Boolean(repo.fork),
     archived: Boolean(repo.archived),
   };
+}
+
+async function fetchWithTimeout(url, options, timeoutMs) {
+  if (typeof AbortController === 'undefined') {
+    return fetch(url, options);
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, Object.assign({}, options, { signal: controller.signal }));
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function fetchAllPublicRepos(username) {
@@ -213,13 +237,24 @@ async function fetchAllPublicRepos(username) {
   const maxPages = 5;
 
   for (let page = 1; page <= maxPages; page += 1) {
-    const url = `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&direction=desc&per_page=${perPage}&page=${page}`;
-    const response = await fetch(url, {
-      headers: { Accept: 'application/vnd.github+json' },
-    });
+    const url = `https://api.github.com/users/${encodeURIComponent(
+      username
+    )}/repos?sort=updated&direction=desc&per_page=${perPage}&page=${page}`;
+
+    const response = await fetchWithTimeout(
+      url,
+      { headers: { Accept: 'application/vnd.github+json' } },
+      GITHUB_CONFIG.timeoutMs
+    );
 
     if (!response.ok) {
-      throw new Error(`GitHub API returned ${response.status}`);
+      if (response.status === 403 || response.status === 429) {
+        throw new Error(`GitHub API rate limit reached (HTTP ${response.status}).`);
+      }
+      if (response.status === 404) {
+        throw new Error(`GitHub user "${username}" was not found (HTTP 404).`);
+      }
+      throw new Error(`GitHub API returned HTTP ${response.status}.`);
     }
 
     const batch = await response.json();
@@ -335,7 +370,7 @@ function createProjectCard(repo) {
   return card;
 }
 
-async function initGitHubProjects() {
+function initGitHubProjects() {
   const grid = document.getElementById('projects-grid');
   const countEl = document.getElementById('projects-count');
   const searchInput = document.getElementById('repo-search');
@@ -346,17 +381,12 @@ async function initGitHubProjects() {
   let baseRepos = [];
 
   function render() {
-    const query = (searchInput?.value || '').trim().toLowerCase();
-    const sortBy = sortSelect?.value || 'updated';
+    const query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+    const sortBy = sortSelect && sortSelect.value ? sortSelect.value : 'updated';
 
     let filtered = baseRepos.filter((repo) => {
       if (!query) return true;
-      const haystack = [
-        repo.name,
-        repo.description,
-        repo.language,
-        ...repo.topics,
-      ]
+      const haystack = [repo.name, repo.description, repo.language, ...repo.topics]
         .join(' ')
         .toLowerCase();
       return haystack.includes(query);
@@ -400,29 +430,59 @@ async function initGitHubProjects() {
     grid.appendChild(fragment);
   }
 
-  try {
-    const rawRepos = await fetchAllPublicRepos(GITHUB_CONFIG.username);
-    baseRepos = rawRepos.filter((repo) => {
-      if (!GITHUB_CONFIG.includeForks && repo.fork) return false;
-      if (!GITHUB_CONFIG.includeArchived && repo.archived) return false;
-      if (excludedSet.has(repo.name.toLowerCase())) return false;
-      return true;
-    });
-
-    if (searchInput) searchInput.addEventListener('input', render);
-    if (sortSelect) sortSelect.addEventListener('change', render);
-    render();
-  } catch (error) {
-    if (countEl) countEl.textContent = 'Could not load repositories automatically right now.';
+  async function loadRepos() {
+    if (countEl) countEl.textContent = 'Loading public repositories from GitHub…';
     grid.innerHTML = '';
+    const loading = document.createElement('p');
+    loading.className = 'projects-status';
+    loading.textContent = 'Fetching repositories…';
+    grid.appendChild(loading);
 
-    const fallback = document.createElement('p');
-    fallback.className = 'projects-status';
-    fallback.textContent =
-      'GitHub API limit reached or connection failed. Use the button below to view all repositories directly on GitHub.';
-    grid.appendChild(fallback);
-    console.error('GitHub repos fetch error:', error);
+    try {
+      const rawRepos = await fetchAllPublicRepos(GITHUB_CONFIG.username);
+      baseRepos = rawRepos.filter((repo) => {
+        if (!GITHUB_CONFIG.includeForks && repo.fork) return false;
+        if (!GITHUB_CONFIG.includeArchived && repo.archived) return false;
+        if (excludedSet.has(repo.name.toLowerCase())) return false;
+        return true;
+      });
+      render();
+    } catch (error) {
+      const reason =
+        error && error.name === 'AbortError'
+          ? 'Request timed out after 10 seconds.'
+          : (error && error.message) || 'Network or connection error.';
+
+      if (countEl) countEl.textContent = 'Could not load repositories automatically.';
+      grid.innerHTML = '';
+
+      const fallback = document.createElement('div');
+      fallback.className = 'projects-status';
+
+      const msg = document.createElement('p');
+      msg.textContent = `${reason} Use the button below to view them directly on GitHub.`;
+
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn secondary-btn';
+      retryBtn.style.marginTop = '1rem';
+      retryBtn.textContent = 'Retry';
+      retryBtn.addEventListener('click', loadRepos);
+
+      fallback.append(msg, retryBtn);
+      grid.appendChild(fallback);
+      console.error('GitHub repos fetch error:', error);
+    }
   }
+
+  if (searchInput) searchInput.addEventListener('input', render);
+  if (sortSelect) sortSelect.addEventListener('change', render);
+
+  loadRepos();
 }
 
-initGitHubProjects();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initPortfolio);
+} else {
+  initPortfolio();
+}
