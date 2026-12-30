@@ -1,5 +1,6 @@
 /* --- Root Variables & Base Styles --- */
 :root {
+  color-scheme: dark;
   --bg-primary: #0a192f;
   --bg-secondary: #112240;
   --bg-elevated: #172a45;
@@ -320,12 +321,68 @@ a {
   font-size: clamp(0.98rem, 2vw, 1.05rem);
 }
 
-/* --- Projects Section --- */
+/* --- Projects Section (Dynamic GitHub Repos) --- */
+.projects-heading {
+  margin-bottom: 1.5rem;
+}
+
+.projects-heading .section-title {
+  margin-bottom: 0.4rem;
+}
+
+.projects-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.projects-toolbar {
+  display: flex;
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+
+.repo-search,
+.repo-sort {
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: rgba(17, 34, 64, 0.85);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 1rem; /* Prevents auto-zoom on iOS Safari */
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.repo-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.repo-search::placeholder {
+  color: var(--text-secondary);
+}
+
+.repo-sort {
+  cursor: pointer;
+}
+
+.repo-search:focus,
+.repo-sort:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(100, 255, 218, 0.14);
+}
+
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 1.5rem;
   counter-reset: project-counter;
+}
+
+.projects-grid noscript {
+  grid-column: 1 / -1;
 }
 
 .project-card {
@@ -338,16 +395,31 @@ a {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 1.75rem;
-  transition: opacity 0.5s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: opacity 0.4s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .project-card::before {
-  content: '0' counter(project-counter);
+  content: counter(project-counter, decimal-leading-zero);
   font-family: var(--font-mono);
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--accent);
   margin-bottom: 0.9rem;
+}
+
+.project-card.dynamic-card {
+  animation: cardFadeIn 0.3s ease backwards;
+}
+
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .project-card:hover {
@@ -362,16 +434,37 @@ a {
   flex: 1;
 }
 
-.project-info h3 {
+.project-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.project-header h3 {
   color: var(--text-primary);
   font-size: 1.2rem;
-  margin-bottom: 0.65rem;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.repo-badge {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
 }
 
 .project-info p {
   color: var(--text-secondary);
   font-size: 0.95rem;
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.25rem;
 }
 
 .tech-stack {
@@ -379,7 +472,7 @@ a {
   flex-wrap: wrap;
   gap: 0.5rem;
   list-style: none;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .tech-stack li {
@@ -390,6 +483,21 @@ a {
   border: 1px solid rgba(100, 255, 218, 0.18);
   padding: 0.28rem 0.65rem;
   border-radius: 999px;
+}
+
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.1rem;
+}
+
+.project-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .project-links {
@@ -414,6 +522,21 @@ a {
 
 .project-links a:hover {
   color: var(--accent);
+}
+
+.projects-status {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 2.25rem 1.25rem;
+  background-color: rgba(17, 34, 64, 0.5);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.projects-footer {
+  margin-top: 2.25rem;
+  text-align: center;
 }
 
 /* --- Skills Section --- */
@@ -521,14 +644,6 @@ footer {
   transform: translateY(0);
 }
 
-.js-enabled .project-card.reveal.is-visible {
-  transition: opacity 0.5s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.js-enabled .project-card.reveal.is-visible:hover {
-  transform: translateY(-6px);
-}
-
 /* --- Mobile Responsiveness --- */
 @media (max-width: 768px) {
   .menu-toggle {
@@ -578,6 +693,17 @@ footer {
 
   .section-title::after {
     max-width: 90px;
+  }
+}
+
+@media (max-width: 600px) {
+  .projects-toolbar {
+    flex-direction: column;
+  }
+
+  .repo-search,
+  .repo-sort {
+    width: 100%;
   }
 }
 
