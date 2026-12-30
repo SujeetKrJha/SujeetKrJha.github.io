@@ -120,3 +120,309 @@ if (prefersReducedMotion || !('IntersectionObserver' in window)) {
 
   revealElements.forEach((el) => revealObserver.observe(el));
 }
+
+// --- Load GitHub Repositories Dynamically ---
+const GITHUB_CONFIG = {
+  username: 'SujeetKrJha',
+  includeForks: true,     // Set false to hide forked repositories
+  includeArchived: false, // Set true to show archived repositories
+  excludeRepos: [],       // Example: ['SujeetKrJha'] to hide profile README repo
+  maxRepos: null,         // Set a number (e.g. 12) or null to show all
+  cacheMinutes: 15,
+};
+
+function getSafeUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) {
+    return null;
+  }
+
+  try {
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const parsed = new URL(candidate);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function getRepoLiveUrl(repo) {
+  const homepageUrl = getSafeUrl(repo.homepage);
+  if (homepageUrl) return homepageUrl;
+
+  if (repo.has_pages && repo.name) {
+    const userSite = `${GITHUB_CONFIG.username.toLowerCase()}.github.io`;
+    return repo.name.toLowerCase() === userSite
+      ? `https://${userSite}/`
+      : `https://${userSite}/${encodeURIComponent(repo.name)}/`;
+  }
+
+  return null;
+}
+
+function readRepoCache(cacheKey) {
+  try {
+    const raw = sessionStorage.getItem(cacheKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const maxAgeMs = GITHUB_CONFIG.cacheMinutes * 60 * 1000;
+    if (!Array.isArray(parsed.data) || Date.now() - parsed.timestamp > maxAgeMs) {
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeRepoCache(cacheKey, data) {
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify({ timestamp: Date.now(), data }));
+  } catch {
+    // Ignore storage errors (e.g., private browsing quota)
+  }
+}
+
+function normalizeRepo(repo) {
+  return {
+    name: repo.name || '',
+    description: repo.description || '',
+    language: repo.language || '',
+    topics: Array.isArray(repo.topics) ? repo.topics : [],
+    stargazers_count: repo.stargazers_count ?? 0,
+    forks_count: repo.forks_count ?? 0,
+    updated_at: repo.updated_at || '',
+    html_url: repo.html_url || '',
+    homepage: repo.homepage || '',
+    has_pages: Boolean(repo.has_pages),
+    fork: Boolean(repo.fork),
+    archived: Boolean(repo.archived),
+  };
+}
+
+async function fetchAllPublicRepos(username) {
+  const cacheKey = `gh_repos_${username.toLowerCase()}`;
+  const cached = readRepoCache(cacheKey);
+  if (cached) return cached;
+
+  const allRepos = [];
+  const perPage = 100;
+  const maxPages = 5;
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const url = `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&direction=desc&per_page=${perPage}&page=${page}`;
+    const response = await fetch(url, {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
+
+    if (!response.ok) {
+      throw new Error(`GitHub API returned ${response.status}`);
+    }
+
+    const batch = await response.json();
+    if (!Array.isArray(batch) || batch.length === 0) break;
+
+    allRepos.push(...batch.map(normalizeRepo));
+    if (batch.length < perPage) break;
+  }
+
+  writeRepoCache(cacheKey, allRepos);
+  return allRepos;
+}
+
+function createProjectCard(repo) {
+  const card = document.createElement('article');
+  card.className = 'project-card dynamic-card';
+
+  const info = document.createElement('div');
+  info.className = 'project-info';
+
+  const header = document.createElement('div');
+  header.className = 'project-header';
+
+  const title = document.createElement('h3');
+  title.textContent = repo.name;
+  header.appendChild(title);
+
+  if (repo.archived) {
+    const badge = document.createElement('span');
+    badge.className = 'repo-badge';
+    badge.textContent = 'Archived';
+    header.appendChild(badge);
+  } else if (repo.fork) {
+    const badge = document.createElement('span');
+    badge.className = 'repo-badge';
+    badge.textContent = 'Fork';
+    header.appendChild(badge);
+  }
+
+  const desc = document.createElement('p');
+  desc.textContent = repo.description || 'No description added on GitHub yet.';
+
+  const tags = [];
+  if (repo.language) tags.push(repo.language);
+  for (const topic of repo.topics) {
+    if (!tags.some((t) => t.toLowerCase() === topic.toLowerCase())) {
+      tags.push(topic);
+    }
+    if (tags.length >= 4) break;
+  }
+
+  const techList = document.createElement('ul');
+  techList.className = 'tech-stack';
+  tags.forEach((tag) => {
+    const li = document.createElement('li');
+    li.textContent = tag;
+    techList.appendChild(li);
+  });
+
+  const meta = document.createElement('div');
+  meta.className = 'project-meta';
+
+  const stars = document.createElement('span');
+  stars.innerHTML = '<i class="far fa-star" aria-hidden="true"></i>';
+  stars.appendChild(document.createTextNode(` ${repo.stargazers_count}`));
+
+  const forks = document.createElement('span');
+  forks.innerHTML = '<i class="fas fa-code-branch" aria-hidden="true"></i>';
+  forks.appendChild(document.createTextNode(` ${repo.forks_count}`));
+
+  meta.append(stars, forks);
+
+  if (repo.updated_at) {
+    const updatedDate = new Date(repo.updated_at);
+    if (!Number.isNaN(updatedDate.getTime())) {
+      const updated = document.createElement('span');
+      updated.textContent = `Updated ${updatedDate.toLocaleDateString('en-US', {
+        month: 'short',
+        year: 'numeric',
+      })}`;
+      meta.appendChild(updated);
+    }
+  }
+
+  const links = document.createElement('div');
+  links.className = 'project-links';
+
+  const codeUrl = getSafeUrl(repo.html_url);
+  if (codeUrl) {
+    const codeLink = document.createElement('a');
+    codeLink.href = codeUrl;
+    codeLink.target = '_blank';
+    codeLink.rel = 'noopener noreferrer';
+    codeLink.innerHTML = '<i class="fab fa-github" aria-hidden="true"></i> Code';
+    links.appendChild(codeLink);
+  }
+
+  const liveUrl = getRepoLiveUrl(repo);
+  if (liveUrl) {
+    const liveLink = document.createElement('a');
+    liveLink.href = liveUrl;
+    liveLink.target = '_blank';
+    liveLink.rel = 'noopener noreferrer';
+    liveLink.innerHTML = '<i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo';
+    links.appendChild(liveLink);
+  }
+
+  info.append(header, desc);
+  if (tags.length > 0) info.appendChild(techList);
+  info.append(meta, links);
+  card.appendChild(info);
+
+  return card;
+}
+
+async function initGitHubProjects() {
+  const grid = document.getElementById('projects-grid');
+  const countEl = document.getElementById('projects-count');
+  const searchInput = document.getElementById('repo-search');
+  const sortSelect = document.getElementById('repo-sort');
+  if (!grid) return;
+
+  const excludedSet = new Set(GITHUB_CONFIG.excludeRepos.map((name) => name.toLowerCase()));
+  let baseRepos = [];
+
+  function render() {
+    const query = (searchInput?.value || '').trim().toLowerCase();
+    const sortBy = sortSelect?.value || 'updated';
+
+    let filtered = baseRepos.filter((repo) => {
+      if (!query) return true;
+      const haystack = [
+        repo.name,
+        repo.description,
+        repo.language,
+        ...repo.topics,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(query);
+    });
+
+    filtered.sort((a, b) => {
+      if (sortBy === 'stars') {
+        return b.stargazers_count - a.stargazers_count;
+      }
+      if (sortBy === 'name') {
+        return a.name.localeCompare(b.name);
+      }
+      return (Date.parse(b.updated_at) || 0) - (Date.parse(a.updated_at) || 0);
+    });
+
+    if (typeof GITHUB_CONFIG.maxRepos === 'number' && GITHUB_CONFIG.maxRepos > 0) {
+      filtered = filtered.slice(0, GITHUB_CONFIG.maxRepos);
+    }
+
+    grid.innerHTML = '';
+
+    if (countEl) {
+      countEl.textContent =
+        filtered.length === baseRepos.length
+          ? `${filtered.length} public repositor${filtered.length === 1 ? 'y' : 'ies'} loaded from GitHub`
+          : `Showing ${filtered.length} of ${baseRepos.length} repositories`;
+    }
+
+    if (filtered.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'projects-status';
+      empty.textContent = query
+        ? `No repositories matched "${searchInput.value.trim()}".`
+        : 'No public repositories found.';
+      grid.appendChild(empty);
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    filtered.forEach((repo) => fragment.appendChild(createProjectCard(repo)));
+    grid.appendChild(fragment);
+  }
+
+  try {
+    const rawRepos = await fetchAllPublicRepos(GITHUB_CONFIG.username);
+    baseRepos = rawRepos.filter((repo) => {
+      if (!GITHUB_CONFIG.includeForks && repo.fork) return false;
+      if (!GITHUB_CONFIG.includeArchived && repo.archived) return false;
+      if (excludedSet.has(repo.name.toLowerCase())) return false;
+      return true;
+    });
+
+    if (searchInput) searchInput.addEventListener('input', render);
+    if (sortSelect) sortSelect.addEventListener('change', render);
+    render();
+  } catch (error) {
+    if (countEl) countEl.textContent = 'Could not load repositories automatically right now.';
+    grid.innerHTML = '';
+
+    const fallback = document.createElement('p');
+    fallback.className = 'projects-status';
+    fallback.textContent =
+      'GitHub API limit reached or connection failed. Use the button below to view all repositories directly on GitHub.';
+    grid.appendChild(fallback);
+    console.error('GitHub repos fetch error:', error);
+  }
+}
+
+initGitHubProjects();
