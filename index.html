@@ -1,156 +1,174 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Name | Portfolio</title>
-    <link rel="stylesheet" href="style.css">
-    <!-- Font Awesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Personal developer portfolio showcasing projects, skills, and contact details.">
+  <meta name="theme-color" content="#0a192f">
+  <title>Your Name | Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
+  <header class="navbar" id="navbar">
+    <a href="#hero" class="logo">YourName<span>.dev</span></a>
 
+    <button
+      type="button"
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="nav-links"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
 
-    <!-- Header / Navigation -->
-    <header class="navbar">
-        <div class="logo">YourName.dev</div>
-        <nav>
-            <ul class="nav-links">
-                <li><a href="#about">About</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </nav>
-    </header>
+    <nav aria-label="Primary navigation">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
 
+  <main>
+    <section id="hero" class="hero">
+      <div class="hero-content">
+        <p class="hero-eyebrow">Welcome to my portfolio</p>
+        <h1>Hi, I'm <span class="highlight">Your Name</span></h1>
+        <h2>Full Stack Developer / Software Engineer</h2>
+        <p class="hero-desc">I build accessible, responsive, and performant web applications.</p>
+        <div class="hero-buttons">
+          <a href="#projects" class="btn primary-btn">View My Work</a>
+          <a href="#contact" class="btn secondary-btn">Get In Touch</a>
+        </div>
+      </div>
+    </section>
 
-    <!-- Hero Section -->
-    <section id="hero" class="hero">
-        <div class="hero-content">
-            <h1>Hi, I'm <span class="highlight">Your Name</span></h1>
-            <h2>Full Stack Developer / Software Engineer</h2>
-            <p>I build accessible, responsive, and performant web applications.</p>
-            <div class="hero-buttons">
-                <a href="#projects" class="btn primary-btn">View My Work</a>
-                <a href="#contact" class="btn secondary-btn">Get In Touch</a>
-            </div>
-        </div>
-    </section>
+    <section id="about" class="section">
+      <h2 class="section-title reveal">About Me</h2>
+      <div class="about-container reveal">
+        <p>
+          I am a passionate software developer based in [Your Location]. I specialize in front-end and back-end development, turning complex problems into elegant code. When I'm not coding, you can find me reading, exploring new tech, or contributing to open-source projects.
+        </p>
+      </div>
+    </section>
 
+    <section id="projects" class="section">
+      <h2 class="section-title reveal">Featured Projects</h2>
+      <div class="projects-grid">
+        <article class="project-card reveal">
+          <div class="project-info">
+            <h3>E-Commerce Dashboard</h3>
+            <p>A full-stack analytics dashboard featuring real-time data visualization and user authentication.</p>
+            <ul class="tech-stack">
+              <li>React</li>
+              <li>Node.js</li>
+              <li>MongoDB</li>
+            </ul>
+            <div class="project-links">
+              <a href="https://github.com/yourusername/project1" target="_blank" rel="noopener noreferrer">
+                <i class="fab fa-github" aria-hidden="true"></i> Code
+              </a>
+              <!-- Replace # with your live demo URL -->
+              <a href="#" target="_blank" rel="noopener noreferrer">
+                <i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo
+              </a>
+            </div>
+          </div>
+        </article>
 
-    <!-- About Section -->
-    <section id="about" class="section">
-        <h2 class="section-title">About Me</h2>
-        <div class="about-container">
-            <p>
-                I am a passionate software developer based in [Your Location]. I specialize in front-end and back-end development, turning complex problems into elegant code. When I'm not coding, you can find me reading, exploring new tech, or contributing to open-source projects.
-            </p>
-        </div>
-    </section>
+        <article class="project-card reveal">
+          <div class="project-info">
+            <h3>Task Management App</h3>
+            <p>A productivity web app with drag-and-drop task boards, deadline tracking, and dark mode support.</p>
+            <ul class="tech-stack">
+              <li>JavaScript</li>
+              <li>HTML5</li>
+              <li>CSS3</li>
+            </ul>
+            <div class="project-links">
+              <a href="https://github.com/yourusername/project2" target="_blank" rel="noopener noreferrer">
+                <i class="fab fa-github" aria-hidden="true"></i> Code
+              </a>
+              <!-- Replace # with your live demo URL -->
+              <a href="#" target="_blank" rel="noopener noreferrer">
+                <i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo
+              </a>
+            </div>
+          </div>
+        </article>
 
+        <article class="project-card reveal">
+          <div class="project-info">
+            <h3>Portfolio Website</h3>
+            <p>A lightweight, fast, and responsive portfolio website hosted on GitHub Pages.</p>
+            <ul class="tech-stack">
+              <li>HTML</li>
+              <li>CSS</li>
+              <li>JavaScript</li>
+            </ul>
+            <div class="project-links">
+              <a href="https://github.com/yourusername/yourusername.github.io" target="_blank" rel="noopener noreferrer">
+                <i class="fab fa-github" aria-hidden="true"></i> Code
+              </a>
+              <!-- Replace # with your live demo URL -->
+              <a href="#" target="_blank" rel="noopener noreferrer">
+                <i class="fas fa-external-link-alt" aria-hidden="true"></i> Live Demo
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
 
-    <!-- Projects Section -->
-    <section id="projects" class="section">
-        <h2 class="section-title">Featured Projects</h2>
-        <div class="projects-grid">
-            
-            <!-- Project Card 1 -->
-            <div class="project-card">
-                <div class="project-info">
-                    <h3>E-Commerce Dashboard</h3>
-                    <p>A full-stack analytics dashboard featuring real-time data visualization and user authentication.</p>
-                    <ul class="tech-stack">
-                        <li>React</li>
-                        <li>Node.js</li>
-                        <li>MongoDB</li>
-                    </ul>
-                    <div class="project-links">
-                        <a href="https://github.com/yourusername/project1" target="_blank"><i class="fab fa-github"></i> Code</a>
-                        <a href="#" target="_blank"><i class="fas fa-external-link-alt"></i> Live Demo</a>
-                    </div>
-                </div>
-            </div>
+    <section id="skills" class="section">
+      <h2 class="section-title reveal">Skills &amp; Technologies</h2>
+      <div class="skills-grid reveal">
+        <div class="skill-badge"><i class="fab fa-html5" aria-hidden="true"></i> HTML5</div>
+        <div class="skill-badge"><i class="fab fa-css3-alt" aria-hidden="true"></i> CSS3</div>
+        <div class="skill-badge"><i class="fab fa-js" aria-hidden="true"></i> JavaScript</div>
+        <div class="skill-badge"><i class="fab fa-react" aria-hidden="true"></i> React</div>
+        <div class="skill-badge"><i class="fab fa-node-js" aria-hidden="true"></i> Node.js</div>
+        <div class="skill-badge"><i class="fab fa-python" aria-hidden="true"></i> Python</div>
+        <div class="skill-badge"><i class="fab fa-git-alt" aria-hidden="true"></i> Git</div>
+        <div class="skill-badge"><i class="fas fa-database" aria-hidden="true"></i> SQL / NoSQL</div>
+      </div>
+    </section>
 
+    <section id="contact" class="section">
+      <div class="contact-card reveal">
+        <h2 class="section-title">Contact</h2>
+        <p>Feel free to reach out if you're looking for a developer, have a question, or just want to connect.</p>
+        <div class="contact-links">
+          <a href="mailto:your.email@example.com" class="btn primary-btn">
+            <i class="fas fa-envelope" aria-hidden="true"></i> Send Email
+          </a>
+        </div>
+        <div class="social-icons">
+          <a href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
+            <i class="fab fa-github" aria-hidden="true"></i>
+          </a>
+          <a href="https://linkedin.com/in/yourusername" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
+            <i class="fab fa-linkedin" aria-hidden="true"></i>
+          </a>
+          <a href="https://twitter.com/yourusername" target="_blank" rel="noopener noreferrer" aria-label="Twitter profile">
+            <i class="fab fa-twitter" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-            <!-- Project Card 2 -->
-            <div class="project-card">
-                <div class="project-info">
-                    <h3>Task Management App</h3>
-                    <p>A productivity web app with drag-and-drop task boards, deadline tracking, and dark mode support.</p>
-                    <ul class="tech-stack">
-                        <li>JavaScript</li>
-                        <li>HTML5</li>
-                        <li>CSS3</li>
-                    </ul>
-                    <div class="project-links">
-                        <a href="https://github.com/yourusername/project2" target="_blank"><i class="fab fa-github"></i> Code</a>
-                        <a href="#" target="_blank"><i class="fas fa-external-link-alt"></i> Live Demo</a>
-                    </div>
-                </div>
-            </div>
+  <footer>
+    <p>&copy; <span id="year"></span> Your Name. Built with HTML, CSS &amp; JavaScript.</p>
+  </footer>
 
-
-            <!-- Project Card 3 -->
-            <div class="project-card">
-                <div class="project-info">
-                    <h3>Portfolio Website</h3>
-                    <p>A lightweight, fast, and responsive portfolio website hosted on GitHub Pages.</p>
-                    <ul class="tech-stack">
-                        <li>HTML</li>
-                        <li>CSS</li>
-                        <li>JavaScript</li>
-                    </ul>
-                    <div class="project-links">
-                        <a href="https://github.com/yourusername/yourusername.github.io" target="_blank"><i class="fab fa-github"></i> Code</a>
-                        <a href="#" target="_blank"><i class="fas fa-external-link-alt"></i> Live Demo</a>
-                    </div>
-                </div>
-            </div>
-
-
-        </div>
-    </section>
-
-
-    <!-- Skills Section -->
-    <section id="skills" class="section">
-        <h2 class="section-title">Skills & Technologies</h2>
-        <div class="skills-grid">
-            <div class="skill-badge"><i class="fab fa-html5"></i> HTML5</div>
-            <div class="skill-badge"><i class="fab fa-css3-alt"></i> CSS3</div>
-            <div class="skill-badge"><i class="fab fa-js"></i> JavaScript</div>
-            <div class="skill-badge"><i class="fab fa-react"></i> React</div>
-            <div class="skill-badge"><i class="fab fa-node-js"></i> Node.js</div>
-            <div class="skill-badge"><i class="fab fa-python"></i> Python</div>
-            <div class="skill-badge"><i class="fab fa-git-alt"></i> Git</div>
-            <div class="skill-badge"><i class="fas fa-database"></i> SQL / NoSQL</div>
-        </div>
-    </section>
-
-
-    <!-- Contact Section -->
-    <section id="contact" class="section">
-        <h2 class="section-title">Contact</h2>
-        <p>Feel free to reach out if you're looking for a developer, have a question, or just want to connect.</p>
-        <div class="contact-links">
-            <a href="mailto:your.email@example.com" class="btn primary-btn"><i class="fas fa-envelope"></i> Send Email</a>
-        </div>
-        <div class="social-icons">
-            <a href="https://github.com/yourusername" target="_blank"><i class="fab fa-github"></i></a>
-            <a href="https://linkedin.com/in/yourusername" target="_blank"><i class="fab fa-linkedin"></i></a>
-            <a href="https://twitter.com/yourusername" target="_blank"><i class="fab fa-twitter"></i></a>
-        </div>
-    </section>
-
-
-    <!-- Footer -->
-    <footer>
-        <p>&copy; <span id="year"></span> Your Name. Built with HTML, CSS & JavaScript.</p>
-    </footer>
-
-
-    <script src="script.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
-
